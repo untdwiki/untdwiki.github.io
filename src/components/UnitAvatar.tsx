@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getRarityTheme, getElementTheme } from '../utils/rarities';
 import { getUnitInitials, isValidImageUrl } from '../utils/format';
+import { getElementIcon, getLocalUnitImage } from '../utils/assets';
 
 interface UnitAvatarProps {
   name: string;
@@ -17,10 +18,21 @@ export function UnitAvatar({
   image,
   size = 'card',
 }: UnitAvatarProps) {
-  const [imgError, setImgError] = useState(false);
+  const localSrc = getLocalUnitImage(name);
+  const remoteSrc = isValidImageUrl(image) ? image!.trim() : null;
+  const candidates = [localSrc, remoteSrc].filter(Boolean) as string[];
+
+  const [srcIndex, setSrcIndex] = useState(0);
+
+  useEffect(() => {
+    setSrcIndex(0);
+  }, [name, image]);
+
   const rarityTheme = getRarityTheme(rarity);
-  const primaryEl = elements[0] ? getElementTheme(elements[0]) : null;
-  const showImage = isValidImageUrl(image) && !imgError;
+  const primaryElName = elements[0];
+  const primaryEl = primaryElName ? getElementTheme(primaryElName) : null;
+  const primaryElIcon = primaryElName ? getElementIcon(primaryElName) : null;
+  const activeSrc = candidates[srcIndex] ?? null;
 
   return (
     <div
@@ -30,26 +42,35 @@ export function UnitAvatar({
         ['--rarity-gradient' as string]: rarityTheme.gradient,
       }}
     >
-      {showImage ? (
+      {activeSrc ? (
         <img
-          src={image}
+          src={activeSrc}
           alt={name}
           loading="lazy"
-          onError={() => setImgError(true)}
+          onError={() => setSrcIndex((idx) => idx + 1)}
           className="unit-avatar-img"
         />
       ) : (
         <div className="unit-avatar-fallback">
           <div className="unit-avatar-orb" />
           <span className="unit-avatar-initials">{getUnitInitials(name)}</span>
-          {primaryEl && (
-            <span
-              className="unit-avatar-el-mark"
-              style={{ color: primaryEl.color }}
+          {primaryElIcon ? (
+            <img
+              src={primaryElIcon}
+              alt=""
               aria-hidden="true"
-            >
-              {primaryEl.symbol}
-            </span>
+              className="unit-avatar-el-img"
+            />
+          ) : (
+            primaryEl && (
+              <span
+                className="unit-avatar-el-mark"
+                style={{ color: primaryEl.color }}
+                aria-hidden="true"
+              >
+                {primaryEl.symbol}
+              </span>
+            )
           )}
         </div>
       )}

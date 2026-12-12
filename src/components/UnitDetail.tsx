@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { WikiUnit } from '../types/wiki';
 import { getRarityTheme, getElementTheme, getClassColor } from '../utils/rarities';
+import { getClassIcon, getElementIcon } from '../utils/assets';
 import { cleanText, extractUnitForms, parseFormTag } from '../utils/format';
 import { UnitAvatar } from './UnitAvatar';
 import { SkillCard } from './SkillCard';
@@ -28,6 +29,7 @@ export function UnitDetail({ unit, onBack, onSelectTag }: UnitDetailProps) {
 
   const rarity = getRarityTheme(unit.Rarity);
   const classColor = getClassColor(unit.Class);
+  const classIcon = getClassIcon(unit.Class);
 
   const forms = useMemo(
     () => extractUnitForms(unit.Passives, unit.Abilities),
@@ -149,6 +151,14 @@ export function UnitDetail({ unit, onBack, onSelectTag }: UnitDetailProps) {
             </span>
             <span className="vg-hero-sep">•</span>
             <span className="vg-hero-class" style={{ color: classColor }}>
+              {classIcon && (
+                <img
+                  src={classIcon}
+                  alt=""
+                  aria-hidden="true"
+                  className="vg-inline-icon"
+                />
+              )}
               {unit.Class}
             </span>
           </div>
@@ -156,9 +166,20 @@ export function UnitDetail({ unit, onBack, onSelectTag }: UnitDetailProps) {
           <div className="vg-hero-elements">
             {(unit.Elements ?? []).map((el) => {
               const et = getElementTheme(el);
+              const elIcon = getElementIcon(el);
               return (
                 <span key={el} className="vg-el-inline" style={{ color: et.color }}>
-                  <span aria-hidden="true">{et.symbol}</span> {el}
+                  {elIcon ? (
+                    <img
+                      src={elIcon}
+                      alt=""
+                      aria-hidden="true"
+                      className="vg-inline-icon"
+                    />
+                  ) : (
+                    <span aria-hidden="true">{et.symbol}</span>
+                  )}{' '}
+                  {el}
                 </span>
               );
             })}

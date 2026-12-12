@@ -479,6 +479,16 @@ select {
   opacity: 0.95;
 }
 
+.unit-avatar-el-img {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+}
+
 /* ==================== UNIT DETAIL PAGE ==================== */
 .vg-detail {
   display: flex;
@@ -632,11 +642,25 @@ select {
   gap: 12px;
 }
 
+.vg-hero-class {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vg-inline-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7));
+}
+
 .vg-el-inline {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.88rem;
+  gap: 6px;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
