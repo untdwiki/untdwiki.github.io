@@ -2,13 +2,12 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Crown,
-  Sparkles,
-  Zap,
   Layers,
   Share2,
   Check,
   Coins,
   Tag,
+  Zap,
 } from 'lucide-react';
 import type { WikiUnit } from '../types/wiki';
 import { getRarityTheme, getElementTheme, getClassColor } from '../utils/rarities';
@@ -63,111 +62,140 @@ export function UnitDetail({ unit, onBack, onSelectTag }: UnitDetailProps) {
   };
 
   return (
-    <div className="detail-page">
-      <div className="detail-topbar">
-        <button type="button" className="back-btn" onClick={onBack}>
-          <ArrowLeft size={16} />
-          Back to All Units
+    <div className="vg-detail">
+      <div className="vg-detail-nav">
+        <button type="button" className="vg-nav-btn" onClick={onBack}>
+          <ArrowLeft size={15} />
+          Unit List
         </button>
 
-        <button type="button" className="share-btn" onClick={handleCopyLink}>
-          {copied ? <Check size={15} /> : <Share2 size={15} />}
-          {copied ? 'Link Copied!' : 'Share Unit'}
+        {forms.length > 0 && (
+          <div className="vg-form-switcher" role="tablist" aria-label="Unit forms">
+            <button
+              type="button"
+              className={`vg-form-pill ${selectedForm === 'ALL' ? 'active' : ''}`}
+              onClick={() => setSelectedForm('ALL')}
+            >
+              All Forms
+            </button>
+            {forms.map((form) => (
+              <button
+                key={form}
+                type="button"
+                className={`vg-form-pill ${selectedForm === form ? 'active' : ''}`}
+                onClick={() => setSelectedForm(form)}
+              >
+                {form}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <button type="button" className="vg-nav-btn" onClick={handleCopyLink}>
+          {copied ? <Check size={14} /> : <Share2 size={14} />}
+          {copied ? 'Copied' : 'Share'}
         </button>
       </div>
 
-      {/* Hero Banner */}
-      <section
-        className={`detail-hero ${rarity.isPrismatic ? 'detail-hero--prismatic' : ''}`}
-        style={{
-          ['--rarity-color' as string]: rarity.color,
-          ['--rarity-border' as string]: rarity.border,
-          ['--rarity-glow' as string]: rarity.glow,
-          ['--rarity-gradient' as string]: rarity.gradient,
-        }}
-      >
-        <div className="detail-hero-glow" />
+      {/* Main Vanguards-style Hero Card: Left Portrait + Right Title/Rarity/Elements & Scrollable Passives */}
+      <section className="vg-panel vg-hero-card">
+        <div className="vg-hero-left">
+          <div
+            className="vg-hero-portrait-wrap"
+            style={{
+              ['--tile-color' as string]: rarity.color,
+              ['--tile-glow' as string]: rarity.glow,
+              ['--tile-gradient' as string]: rarity.gradient,
+            }}
+          >
+            <UnitAvatar
+              name={unit.Name}
+              rarity={unit.Rarity}
+              elements={unit.Elements}
+              image={unit.Image}
+              size="hero"
+            />
+          </div>
 
-        <div className="detail-hero-inner">
-          <UnitAvatar
-            name={unit.Name}
-            rarity={unit.Rarity}
-            elements={unit.Elements}
-            image={unit.Image}
-            size="hero"
-          />
-
-          <div className="detail-hero-info">
-            <div className="detail-hero-badges">
-              <span
-                className={`rarity-pill rarity-pill--lg ${
-                  rarity.isPrismatic ? 'rarity-pill--prismatic' : ''
-                }`}
-                style={{
-                  color: rarity.color,
-                  background: rarity.bg,
-                  borderColor: rarity.border,
-                }}
+          <div className="vg-hero-tags">
+            {(unit.Tags ?? []).map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className="vg-tag-chip"
+                onClick={() => onSelectTag(tag)}
+                title={`Filter by ${tag}`}
               >
-                {unit.Rarity}
-              </span>
-              <span
-                className="class-pill class-pill--lg"
-                style={{ color: classColor, borderColor: `${classColor}55` }}
-              >
-                {unit.Class}
-              </span>
-              {(unit.Elements ?? []).map((el) => {
-                const et = getElementTheme(el);
-                return (
-                  <span
-                    key={el}
-                    className="element-chip element-chip--lg"
-                    style={{ color: et.color, background: et.bg, borderColor: et.border }}
-                  >
-                    <span aria-hidden="true">{et.symbol}</span> {el}
-                  </span>
-                );
-              })}
-            </div>
+                {tag}
+              </button>
+            ))}
+          </div>
+        </div>
 
-            <h1 className="detail-unit-name">{unit.Name}</h1>
+        <div className="vg-hero-right">
+          <h1
+            className="vg-hero-title"
+            style={{ backgroundImage: rarity.gradient }}
+          >
+            {unit.Name}
+          </h1>
 
-            <div className="detail-tags">
-              {(unit.Tags ?? []).map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  className="tag-chip tag-chip--clickable"
-                  onClick={() => onSelectTag(tag)}
-                  title={`Filter units by "${tag}"`}
-                >
-                  #{tag}
-                </button>
+          <div className="vg-hero-subtitle-row">
+            <span
+              className="vg-hero-rarity"
+              style={{ backgroundImage: rarity.gradient }}
+            >
+              {unit.Rarity}
+            </span>
+            <span className="vg-hero-sep">•</span>
+            <span className="vg-hero-class" style={{ color: classColor }}>
+              {unit.Class}
+            </span>
+          </div>
+
+          <div className="vg-hero-elements">
+            {(unit.Elements ?? []).map((el) => {
+              const et = getElementTheme(el);
+              return (
+                <span key={el} className="vg-el-inline" style={{ color: et.color }}>
+                  <span aria-hidden="true">{et.symbol}</span> {el}
+                </span>
+              );
+            })}
+          </div>
+
+          {filteredPassives.length > 0 && (
+            <div className="vg-passives-scroll">
+              {filteredPassives.map((passive, idx) => (
+                <SkillCard
+                  key={`${passive.Name}-${idx}`}
+                  skill={passive}
+                  kind="passive"
+                />
               ))}
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* Leader Skill */}
+      {/* Leader Skill Card */}
       {unit.LeaderSkill && (
-        <section className="wiki-section leader-panel">
-          <div className="section-heading">
-            <Crown size={18} className="section-icon section-icon--gold" />
+        <section className="vg-panel vg-section-card">
+          <div className="vg-section-header">
+            <Crown size={18} className="vg-sec-icon vg-sec-icon--gold" />
             <h2>Leader Skill</h2>
-            <span className="leader-skill-name">{unit.LeaderSkill.Name}</span>
+            <span className="vg-leader-badge">{unit.LeaderSkill.Name}</span>
           </div>
 
-          <div className="leader-buffs">
+          <div className="vg-leader-list">
             {(unit.LeaderSkill.Buffs ?? []).map((buff, idx) => {
               const colonIdx = buff.indexOf(':');
               const target = colonIdx > -1 ? buff.slice(0, colonIdx) : '';
               const effect = colonIdx > -1 ? buff.slice(colonIdx + 1).trim() : buff;
               return (
-                <div key={idx} className="leader-buff-card">
-                  {target && <span className="leader-buff-target">{target}</span>}
-                  <span className="leader-buff-effect">{effect}</span>
+                <div key={idx} className="vg-leader-row">
+                  {target && <span className="vg-leader-target">{target}</span>}
+                  <span className="vg-leader-effect">{effect}</span>
                 </div>
               );
             })}
@@ -175,125 +203,87 @@ export function UnitDetail({ unit, onBack, onSelectTag }: UnitDetailProps) {
         </section>
       )}
 
-      {/* Multi-form selector if unit has phases/forms */}
-      {forms.length > 0 && (
-        <div className="form-tabs-bar" role="tablist" aria-label="Unit forms">
-          <span className="form-tabs-label">
-            <Layers size={15} />
-            Forms / Phases:
-          </span>
-          <button
-            type="button"
-            className={`form-tab ${selectedForm === 'ALL' ? 'active' : ''}`}
-            onClick={() => setSelectedForm('ALL')}
-          >
-            All Forms
-          </button>
-          {forms.map((form) => (
-            <button
-              key={form}
-              type="button"
-              className={`form-tab ${selectedForm === form ? 'active' : ''}`}
-              onClick={() => setSelectedForm(form)}
-            >
-              {form}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Passives */}
-      {filteredPassives.length > 0 && (
-        <section className="wiki-section">
-          <div className="section-heading">
-            <Sparkles size={18} className="section-icon section-icon--cyan" />
-            <h2>Passives</h2>
-            <span className="section-count">{filteredPassives.length}</span>
-          </div>
-          <div className="skills-grid">
-            {filteredPassives.map((p, idx) => (
-              <SkillCard key={`${p.Name}-${idx}`} skill={p} kind="passive" />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Abilities */}
+      {/* Active Abilities Card */}
       {filteredAbilities.length > 0 && (
-        <section className="wiki-section">
-          <div className="section-heading">
-            <Zap size={18} className="section-icon section-icon--amber" />
-            <h2>Abilities</h2>
-            <span className="section-count">{filteredAbilities.length}</span>
+        <section className="vg-panel vg-section-card">
+          <div className="vg-section-header">
+            <Zap size={18} className="vg-sec-icon vg-sec-icon--cyan" />
+            <h2>Active Abilities</h2>
           </div>
-          <div className="skills-grid">
-            {filteredAbilities.map((a, idx) => (
-              <SkillCard key={`${a.Name}-${idx}`} skill={a} kind="ability" />
+
+          <div className="vg-abilities-list">
+            {filteredAbilities.map((ability, idx) => (
+              <SkillCard
+                key={`${ability.Name}-${idx}`}
+                skill={ability}
+                kind="ability"
+              />
             ))}
           </div>
         </section>
       )}
 
-      {/* Special Mechanics */}
+      {/* Special Mechanics Card */}
       {specialMechanics.length > 0 && (
-        <section className="wiki-section">
-          <div className="section-heading">
-            <Layers size={18} className="section-icon section-icon--purple" />
+        <section className="vg-panel vg-section-card">
+          <div className="vg-section-header">
+            <Layers size={18} className="vg-sec-icon vg-sec-icon--purple" />
             <h2>Special Mechanics</h2>
-            <span className="section-count">{specialMechanics.length}</span>
           </div>
 
           {specialMechanics.length > 1 && (
-            <div className="mechanic-tabs">
+            <div className="vg-mech-tabs">
               {specialMechanics.map((cat, idx) => (
                 <button
                   key={cat.Category}
                   type="button"
-                  className={`mechanic-tab ${activeMechanicTab === idx ? 'active' : ''}`}
+                  className={`vg-mech-tab ${activeMechanicTab === idx ? 'active' : ''}`}
                   onClick={() => setActiveMechanicTab(idx)}
                 >
                   {cleanText(cat.Category)}
-                  <span className="mechanic-tab-count">{cat.Items?.length ?? 0}</span>
+                  <span className="vg-mech-count">{cat.Items?.length ?? 0}</span>
                 </button>
               ))}
             </div>
           )}
 
           {specialMechanics[activeMechanicTab] && (
-            <div className="mechanic-panel">
+            <div>
               {specialMechanics.length === 1 && (
-                <h3 className="mechanic-cat-title">
+                <h3 className="vg-mech-heading">
                   {cleanText(specialMechanics[0].Category)}
                 </h3>
               )}
-              <div className="mechanic-grid">
+              <div className="vg-mech-grid">
                 {(specialMechanics[activeMechanicTab].Items ?? []).map((item, idx) => (
-                  <div key={`${item.Name}-${idx}`} className="mechanic-card">
-                    <div className="mechanic-card-head">
-                      <h4>{cleanText(item.Name)}</h4>
-                      <div className="skill-meta-pills">
+                  <div key={`${item.Name}-${idx}`} className="vg-mech-card">
+                    <div className="vg-skill-head">
+                      <h4 className="vg-skill-title">{cleanText(item.Name)}</h4>
+                      <div className="vg-skill-pills">
                         {item.Type && (
-                          <span className="skill-pill skill-pill--type">
-                            <Tag size={12} />
+                          <span className="vg-pill vg-pill--type">
+                            <Tag size={11} />
                             {item.Type}
                           </span>
                         )}
                         {item.Cost && (
-                          <span className="skill-pill skill-pill--cost">
-                            <Coins size={12} />
+                          <span className="vg-pill vg-pill--cost">
+                            <Coins size={11} />
                             {item.Cost}
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className="mechanic-desc">
+                    <div className="vg-skill-body">
                       {cleanText(item.Description)
                         .split('\n')
                         .map((line, lIdx) =>
                           line.trim() ? (
-                            <p key={lIdx}>{line.trim()}</p>
+                            <p key={lIdx} className="vg-desc-line">
+                              {line.trim()}
+                            </p>
                           ) : (
-                            <div key={lIdx} className="desc-spacer" />
+                            <div key={lIdx} className="vg-desc-spacer" />
                           )
                         )}
                     </div>

@@ -1,48 +1,75 @@
-import { RefreshCw, Sparkles, Shield } from 'lucide-react';
+import { RefreshCw, Search, X } from 'lucide-react';
 
 interface HeaderProps {
+  search: string;
+  onSearchChange: (value: string) => void;
   unitCount: number;
   loading: boolean;
   onRefresh: () => void;
   onGoHome: () => void;
+  isDetailView: boolean;
 }
 
-export function Header({ unitCount, loading, onRefresh, onGoHome }: HeaderProps) {
+export function Header({
+  search,
+  onSearchChange,
+  unitCount,
+  loading,
+  onRefresh,
+  onGoHome,
+  isDetailView,
+}: HeaderProps) {
+  const handleSearchInput = (value: string) => {
+    onSearchChange(value);
+    if (isDetailView && value.trim()) {
+      onGoHome();
+    }
+  };
+
   return (
-    <header className="topbar">
-      <div className="container topbar-inner">
-        <button className="brand" onClick={onGoHome} type="button">
-          <span className="brand-emblem" aria-hidden="true">
-            <Sparkles size={18} />
-          </span>
-          <span className="brand-text">
-            <span className="brand-title">UnNAMED TD</span>
-            <span className="brand-sub">UNITS WIKI</span>
-          </span>
+    <header className="vg-header">
+      <div className="vg-header-inner">
+        <button className="vg-brand" onClick={onGoHome} type="button">
+          <span className="vg-brand-main">UnNAMED</span>
+          <span className="vg-brand-sub">TD WIKI</span>
         </button>
 
-        <nav className="topbar-nav" aria-label="Primary">
-          <button className="nav-pill active" onClick={onGoHome} type="button">
-            <Shield size={15} />
-            <span>Units</span>
-            {unitCount > 0 && <span className="nav-count">{unitCount}</span>}
-          </button>
-        </nav>
+        <div className="vg-search-wrap">
+          <Search size={15} className="vg-search-icon" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => handleSearchInput(e.target.value)}
+            placeholder={`Search ${unitCount > 0 ? unitCount : ''} Units, Skills, Tags...`}
+            className="vg-search-input"
+            aria-label="Search UnNAMED TD Wiki"
+          />
+          {search && (
+            <button
+              type="button"
+              className="vg-search-clear"
+              onClick={() => onSearchChange('')}
+              aria-label="Clear search"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
 
-        <div className="topbar-actions">
-          <span className="live-badge" title="Synced live with Firebase">
-            <span className="live-dot" />
-            Live DB
+        <div className="vg-header-right">
+          <span className="vg-live-pill" title="Synced live from Firebase">
+            <span className="vg-live-dot" />
+            Live
           </span>
           <button
-            className={`icon-btn ${loading ? 'spinning' : ''}`}
+            type="button"
+            className={`vg-icon-btn ${loading ? 'spinning' : ''}`}
             onClick={onRefresh}
             disabled={loading}
-            type="button"
             title="Refresh live unit data"
             aria-label="Refresh live unit data"
           >
-            <RefreshCw size={16} />
+            <RefreshCw size={15} />
           </button>
         </div>
       </div>

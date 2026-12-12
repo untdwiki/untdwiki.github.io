@@ -1,11 +1,10 @@
-import { Search, X, SlidersHorizontal } from 'lucide-react';
-import { getRarityTheme, getElementTheme } from '../utils/rarities';
+import { useState } from 'react';
+import { SlidersHorizontal, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { getElementTheme } from '../utils/rarities';
 
 export type SortMode = 'rarity' | 'name-asc' | 'name-desc' | 'skills';
 
 interface FilterBarProps {
-  search: string;
-  onSearchChange: (v: string) => void;
   rarities: string[];
   selectedRarity: string;
   onRarityChange: (v: string) => void;
@@ -26,8 +25,6 @@ interface FilterBarProps {
 }
 
 export function FilterBar({
-  search,
-  onSearchChange,
   rarities,
   selectedRarity,
   onRarityChange,
@@ -46,146 +43,128 @@ export function FilterBar({
   filteredCount,
   onReset,
 }: FilterBarProps) {
-  const hasFilters =
-    Boolean(search.trim()) ||
-    selectedRarity !== 'ALL' ||
-    selectedClass !== 'ALL' ||
-    selectedElement !== 'ALL' ||
-    selectedTag !== 'ALL';
+  const [open, setOpen] = useState(false);
+
+  const activeFilterCount = [
+    selectedRarity !== 'ALL',
+    selectedClass !== 'ALL',
+    selectedElement !== 'ALL',
+    selectedTag !== 'ALL',
+  ].filter(Boolean).length;
 
   return (
-    <section className="filter-panel" aria-label="Unit filters">
-      <div className="filter-top-row">
-        <div className="search-box">
-          <Search size={17} className="search-icon" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search units, passives, abilities, leader skills, tags..."
-            className="search-input"
-            aria-label="Search units"
-          />
-          {search && (
-            <button
-              type="button"
-              className="search-clear"
-              onClick={() => onSearchChange('')}
-              aria-label="Clear search"
-            >
-              <X size={15} />
-            </button>
-          )}
-        </div>
-
-        <div className="filter-selects">
-          <select
-            className="filter-select"
-            value={selectedClass}
-            onChange={(e) => onClassChange(e.target.value)}
-            aria-label="Filter by class"
-          >
-            <option value="ALL">All Classes</option>
-            {classes.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="filter-select"
-            value={selectedElement}
-            onChange={(e) => onElementChange(e.target.value)}
-            aria-label="Filter by element"
-          >
-            <option value="ALL">All Elements</option>
-            {elements.map((el) => {
-              const et = getElementTheme(el);
-              return (
-                <option key={el} value={el}>
-                  {et.symbol} {el}
-                </option>
-              );
-            })}
-          </select>
-
-          <select
-            className="filter-select"
-            value={selectedTag}
-            onChange={(e) => onTagChange(e.target.value)}
-            aria-label="Filter by tag"
-          >
-            <option value="ALL">All Tags</option>
-            {tags.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="filter-select"
-            value={sortMode}
-            onChange={(e) => onSortChange(e.target.value as SortMode)}
-            aria-label="Sort units"
-          >
-            <option value="rarity">Sort: Rarity</option>
-            <option value="name-asc">Sort: Name A–Z</option>
-            <option value="name-desc">Sort: Name Z–A</option>
-            <option value="skills">Sort: Most Skills</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="filter-bottom-row">
-        <div className="rarity-tabs" role="tablist" aria-label="Filter by rarity">
+    <div className="vg-filter-bar">
+      <div className="vg-filter-row">
+        <div className="vg-filter-left">
           <button
             type="button"
-            className={`rarity-tab ${selectedRarity === 'ALL' ? 'active' : ''}`}
-            onClick={() => onRarityChange('ALL')}
+            className={`vg-filter-trigger ${open || activeFilterCount > 0 ? 'active' : ''}`}
+            onClick={() => setOpen((v) => !v)}
           >
-            All Rarities
+            <SlidersHorizontal size={14} />
+            <span>Unit Filter</span>
+            {activeFilterCount > 0 && (
+              <span className="vg-filter-badge">{activeFilterCount}</span>
+            )}
+            {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
-          {rarities.map((r) => {
-            const theme = getRarityTheme(r);
-            const active = selectedRarity === r;
-            return (
-              <button
-                key={r}
-                type="button"
-                className={`rarity-tab ${active ? 'active' : ''}`}
-                onClick={() => onRarityChange(active ? 'ALL' : r)}
-                style={
-                  active
-                    ? {
-                        color: theme.color,
-                        background: theme.bg,
-                        borderColor: theme.border,
-                      }
-                    : { ['--hover-color' as string]: theme.color }
-                }
-              >
-                <span className="rarity-dot" style={{ background: theme.color }} />
-                {r}
-              </button>
-            );
-          })}
-        </div>
 
-        <div className="filter-status">
-          <span className="result-count">
-            <SlidersHorizontal size={13} />
-            Showing <strong>{filteredCount}</strong> of {totalCount}
-          </span>
-          {hasFilters && (
-            <button type="button" className="reset-btn" onClick={onReset}>
+          {activeFilterCount > 0 && (
+            <button type="button" className="vg-reset-pill" onClick={onReset}>
               <X size={13} />
               Reset
             </button>
           )}
         </div>
+
+        <div className="vg-filter-right">
+          <span className="vg-count-text">
+            {filteredCount} / {totalCount} Units
+          </span>
+          <select
+            className="vg-select vg-select--compact"
+            value={sortMode}
+            onChange={(e) => onSortChange(e.target.value as SortMode)}
+            aria-label="Sort units"
+          >
+            <option value="rarity">Sort: Rarity</option>
+            <option value="name-asc">Sort: A–Z</option>
+            <option value="name-desc">Sort: Z–A</option>
+            <option value="skills">Sort: Most Skills</option>
+          </select>
+        </div>
       </div>
-    </section>
+
+      {open && (
+        <div className="vg-filter-drawer">
+          <label className="vg-filter-field">
+            <span>Rarity</span>
+            <select
+              className="vg-select"
+              value={selectedRarity}
+              onChange={(e) => onRarityChange(e.target.value)}
+            >
+              <option value="ALL">All Rarities</option>
+              {rarities.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="vg-filter-field">
+            <span>Class</span>
+            <select
+              className="vg-select"
+              value={selectedClass}
+              onChange={(e) => onClassChange(e.target.value)}
+            >
+              <option value="ALL">All Classes</option>
+              {classes.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="vg-filter-field">
+            <span>Element</span>
+            <select
+              className="vg-select"
+              value={selectedElement}
+              onChange={(e) => onElementChange(e.target.value)}
+            >
+              <option value="ALL">All Elements</option>
+              {elements.map((el) => {
+                const et = getElementTheme(el);
+                return (
+                  <option key={el} value={el}>
+                    {et.symbol} {el}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+
+          <label className="vg-filter-field">
+            <span>Tag</span>
+            <select
+              className="vg-select"
+              value={selectedTag}
+              onChange={(e) => onTagChange(e.target.value)}
+            >
+              <option value="ALL">All Tags</option>
+              {tags.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+    </div>
   );
 }

@@ -7,29 +7,27 @@ interface SkillCardProps {
   kind: 'passive' | 'ability';
 }
 
+const CONDITION_COLORS = ['#fb923c', '#2dd4bf', '#4ade80', '#c084fc'];
+
 function renderFormattedText(raw: string) {
   const cleaned = cleanText(raw);
   const lines = cleaned.split('\n');
+  let headingCount = 0;
 
   return lines.map((line, idx) => {
     const trimmed = line.trim();
     if (!trimmed) {
-      return <div key={idx} className="desc-spacer" />;
+      return <div key={idx} className="vg-desc-spacer" />;
     }
 
     const isBullet = trimmed.startsWith('- ') || trimmed.startsWith('• ');
-    const isHeading =
-      !isBullet &&
-      trimmed.endsWith(':') &&
-      trimmed.length <= 48;
-
+    const isHeading = !isBullet && trimmed.endsWith(':') && trimmed.length <= 54;
     const text = isBullet ? trimmed.slice(2).trim() : trimmed;
 
-    // Highlight percentages, multipliers, durations (e.g. +150%, 3s, 5x, 200%)
     const parts = text.split(/([+-]?\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?[sx]\b)/g);
     const rendered = parts.map((part, pIdx) =>
       /^([+-]?\d+(?:\.\d+)?%|\d+(?:\.\d+)?[sx])$/.test(part) ? (
-        <span key={pIdx} className="num-highlight">
+        <span key={pIdx} className="vg-num">
           {part}
         </span>
       ) : (
@@ -38,8 +36,10 @@ function renderFormattedText(raw: string) {
     );
 
     if (isHeading) {
+      const color = CONDITION_COLORS[headingCount % CONDITION_COLORS.length];
+      headingCount += 1;
       return (
-        <div key={idx} className="desc-heading">
+        <div key={idx} className="vg-desc-cond" style={{ color }}>
           {rendered}
         </div>
       );
@@ -47,15 +47,17 @@ function renderFormattedText(raw: string) {
 
     if (isBullet) {
       return (
-        <div key={idx} className="desc-bullet">
-          <span className="desc-bullet-dot" aria-hidden="true" />
+        <div key={idx} className="vg-desc-bullet">
+          <span className="vg-bullet-dot" aria-hidden="true">
+            •
+          </span>
           <span>{rendered}</span>
         </div>
       );
     }
 
     return (
-      <p key={idx} className="desc-line">
+      <p key={idx} className="vg-desc-line">
         {rendered}
       </p>
     );
@@ -65,49 +67,52 @@ function renderFormattedText(raw: string) {
 export function SkillCard({ skill, kind }: SkillCardProps) {
   const { form, cleanName } = parseFormTag(skill.Name);
   const extraInfo = cleanText(skill.AditionalInfo || skill.AdditionalInfo);
+  const hasMeta = Boolean(skill.Type || skill.Cooldown || skill.Cost || skill.Damage);
 
   return (
-    <div className={`skill-card skill-card--${kind}`}>
-      <div className="skill-card-header">
-        <div className="skill-title-group">
-          {form && <span className="form-badge">{form}</span>}
-          <h4 className="skill-name">{cleanName}</h4>
+    <div className={`vg-skill-box vg-skill-box--${kind}`}>
+      <div className="vg-skill-head">
+        <div className="vg-skill-title-row">
+          {form && <span className="vg-form-tag">{form}</span>}
+          <h4 className="vg-skill-title">{cleanName}</h4>
         </div>
 
-        <div className="skill-meta-pills">
-          {skill.Type && (
-            <span className="skill-pill skill-pill--type">
-              <Tag size={12} />
-              {skill.Type}
-            </span>
-          )}
-          {skill.Cooldown && (
-            <span className="skill-pill skill-pill--cd">
-              <Clock size={12} />
-              {skill.Cooldown}s CD
-            </span>
-          )}
-          {skill.Cost && (
-            <span className="skill-pill skill-pill--cost">
-              <Coins size={12} />
-              {skill.Cost}
-            </span>
-          )}
-          {skill.Damage && (
-            <span className="skill-pill skill-pill--dmg">
-              <Flame size={12} />
-              {skill.Damage}
-            </span>
-          )}
-        </div>
+        {hasMeta && (
+          <div className="vg-skill-pills">
+            {skill.Type && (
+              <span className="vg-pill vg-pill--type">
+                <Tag size={11} />
+                {skill.Type}
+              </span>
+            )}
+            {skill.Cooldown && (
+              <span className="vg-pill vg-pill--cd">
+                <Clock size={11} />
+                {skill.Cooldown}s
+              </span>
+            )}
+            {skill.Cost && (
+              <span className="vg-pill vg-pill--cost">
+                <Coins size={11} />
+                {skill.Cost}
+              </span>
+            )}
+            {skill.Damage && (
+              <span className="vg-pill vg-pill--dmg">
+                <Flame size={11} />
+                {skill.Damage}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="skill-desc">{renderFormattedText(skill.Description)}</div>
+      <div className="vg-skill-body">{renderFormattedText(skill.Description)}</div>
 
       {extraInfo && (
-        <div className="skill-info-box">
-          <Info size={15} className="skill-info-icon" />
-          <div className="skill-info-content">
+        <div className="vg-info-note">
+          <Info size={14} className="vg-info-note-icon" />
+          <div>
             {extraInfo.split('\n').map((line, i) => (
               <p key={i}>{line}</p>
             ))}
