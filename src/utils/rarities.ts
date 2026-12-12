@@ -10,68 +10,83 @@ export interface RarityTheme {
 }
 
 const RARITY_THEMES: Record<string, RarityTheme> = {
+  // Obsidian black + liquid silver metallic (matches Jaehwan.png)
   unnamed: {
     label: 'UnNAMED',
     rank: 100,
-    color: '#e879f9',
-    bg: 'rgba(192, 132, 252, 0.14)',
-    border: 'rgba(216, 180, 254, 0.5)',
-    glow: '0 0 28px rgba(192, 132, 252, 0.32)',
-    gradient: 'linear-gradient(135deg, #c084fc 0%, #38bdf8 50%, #fbbf24 100%)',
+    color: '#e2e8f0',
+    bg: 'rgba(226, 232, 240, 0.12)',
+    border: 'rgba(226, 232, 240, 0.5)',
+    glow: '0 0 24px rgba(226, 232, 240, 0.28)',
+    gradient: 'linear-gradient(135deg, #ffffff 0%, #94a3b8 48%, #475569 100%)',
     isPrismatic: true,
   },
+  // Iridescent mint-aqua to pale champagne gold (matches Tesla.png)
   monarch: {
     label: 'Monarch',
     rank: 90,
-    color: '#fbbf24',
-    bg: 'rgba(245, 158, 11, 0.14)',
-    border: 'rgba(251, 191, 36, 0.48)',
-    glow: '0 0 26px rgba(245, 158, 11, 0.28)',
-    gradient: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 55%, #a855f7 100%)',
+    color: '#6ee7b7',
+    bg: 'rgba(110, 231, 183, 0.13)',
+    border: 'rgba(110, 231, 183, 0.48)',
+    glow: '0 0 24px rgba(110, 231, 183, 0.3)',
+    gradient: 'linear-gradient(135deg, #5eead4 0%, #a7f3d0 52%, #fef08a 100%)',
   },
+  // Blazing crimson scarlet (matches Astolfo.png)
   secret: {
     label: 'Secret',
     rank: 80,
-    color: '#fb7185',
-    bg: 'rgba(244, 63, 94, 0.14)',
-    border: 'rgba(251, 113, 133, 0.46)',
-    glow: '0 0 24px rgba(244, 63, 94, 0.25)',
-    gradient: 'linear-gradient(135deg, #f43f5e 0%, #ec4899 100%)',
+    color: '#ff2a4b',
+    bg: 'rgba(255, 42, 75, 0.14)',
+    border: 'rgba(255, 42, 75, 0.5)',
+    glow: '0 0 24px rgba(255, 42, 75, 0.32)',
+    gradient: 'linear-gradient(135deg, #ff3b5c 0%, #dc2626 55%, #991b1b 100%)',
   },
+  // Pastel iridescent pearl: lavender -> sky -> champagne gold (matches Cheng Xiaoshi.png)
+  exclusive: {
+    label: 'Exclusive',
+    rank: 75,
+    color: '#c4b5fd',
+    bg: 'rgba(196, 181, 253, 0.14)',
+    border: 'rgba(196, 181, 253, 0.5)',
+    glow: '0 0 24px rgba(196, 181, 253, 0.32)',
+    gradient: 'linear-gradient(135deg, #c4b5fd 0%, #93c5fd 45%, #fef08a 78%, #f0abfc 100%)',
+  },
+  // Vibrant prismatic rainbow (matches Bocchi.png)
   mythic: {
     label: 'Mythic',
     rank: 70,
     color: '#38bdf8',
     bg: 'rgba(56, 189, 248, 0.14)',
-    border: 'rgba(56, 189, 248, 0.44)',
-    glow: '0 0 22px rgba(56, 189, 248, 0.22)',
-    gradient: 'linear-gradient(135deg, #38bdf8 0%, #6366f1 100%)',
+    border: 'rgba(56, 189, 248, 0.48)',
+    glow: '0 0 24px rgba(56, 189, 248, 0.3)',
+    gradient:
+      'linear-gradient(135deg, #ff7a00 0%, #facc15 28%, #22c55e 52%, #06b6d4 76%, #3b82f6 100%)',
   },
   legendary: {
     label: 'Legendary',
     rank: 60,
     color: '#facc15',
     bg: 'rgba(250, 204, 21, 0.14)',
-    border: 'rgba(250, 204, 21, 0.4)',
-    glow: '0 0 18px rgba(250, 204, 21, 0.2)',
-    gradient: 'linear-gradient(135deg, #facc15 0%, #f97316 100%)',
+    border: 'rgba(250, 204, 21, 0.42)',
+    glow: '0 0 20px rgba(250, 204, 21, 0.24)',
+    gradient: 'linear-gradient(135deg, #fde047 0%, #f97316 100%)',
   },
   epic: {
     label: 'Epic',
     rank: 50,
     color: '#a78bfa',
     bg: 'rgba(167, 139, 250, 0.14)',
-    border: 'rgba(167, 139, 250, 0.4)',
-    glow: '0 0 18px rgba(167, 139, 250, 0.2)',
-    gradient: 'linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)',
+    border: 'rgba(167, 139, 250, 0.42)',
+    glow: '0 0 20px rgba(167, 139, 250, 0.24)',
+    gradient: 'linear-gradient(135deg, #c084fc 0%, #7c3aed 100%)',
   },
   rare: {
     label: 'Rare',
     rank: 40,
     color: '#60a5fa',
     bg: 'rgba(96, 165, 250, 0.14)',
-    border: 'rgba(96, 165, 250, 0.4)',
-    glow: '0 0 16px rgba(96, 165, 250, 0.18)',
+    border: 'rgba(96, 165, 250, 0.42)',
+    glow: '0 0 18px rgba(96, 165, 250, 0.22)',
     gradient: 'linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)',
   },
 };
@@ -112,6 +127,12 @@ const ELEMENT_THEMES: Record<string, ElementTheme> = {
     border: 'rgba(56, 189, 248, 0.35)',
     symbol: '💧',
   },
+  earth: {
+    color: '#d97706',
+    bg: 'rgba(217, 119, 6, 0.14)',
+    border: 'rgba(217, 119, 6, 0.35)',
+    symbol: '◆',
+  },
   storm: {
     color: '#fde047',
     bg: 'rgba(253, 224, 71, 0.13)',
@@ -129,6 +150,12 @@ const ELEMENT_THEMES: Record<string, ElementTheme> = {
     bg: 'rgba(192, 132, 252, 0.14)',
     border: 'rgba(192, 132, 252, 0.36)',
     symbol: '☾',
+  },
+  rose: {
+    color: '#f472b6',
+    bg: 'rgba(244, 114, 182, 0.14)',
+    border: 'rgba(244, 114, 182, 0.35)',
+    symbol: '✿',
   },
   force: {
     color: '#f472b6',
@@ -153,13 +180,15 @@ export function getElementTheme(element: string): ElementTheme {
 export function getClassColor(unitClass: string): string {
   switch (unitClass.trim().toLowerCase()) {
     case 'calamity':
-      return '#fb7185';
+      return '#ff4d6d';
     case 'spirit':
       return '#38bdf8';
     case 'force':
-      return '#f59e0b';
+      return '#fbbf24';
     case 'farm':
       return '#4ade80';
+    case 'true':
+      return '#e2e8f0';
     default:
       return '#a78bfa';
   }
