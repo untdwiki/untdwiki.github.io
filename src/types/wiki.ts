@@ -29,6 +29,12 @@ export interface SpecialMechanicCategory {
   Items: SpecialMechanicItem[];
 }
 
+export interface FormProfile {
+  Class?: string;
+  Elements?: string[];
+  Subtitle?: string;
+}
+
 export interface WikiUnit {
   Name: string;
   Class: string;
@@ -40,6 +46,7 @@ export interface WikiUnit {
   Passives?: UnitSkill[];
   Abilities?: UnitSkill[];
   SpecialMechanics?: SpecialMechanicCategory[];
+  FormProfiles?: Record<string, FormProfile>;
 }
 
 export type WikiDatabase = Record<string, WikiUnit>;

@@ -648,6 +648,14 @@ select {
   color: transparent;
 }
 
+.vg-form-subtitle {
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #93c5fd;
+}
+
 .vg-hero-subtitle-row {
   margin-top: 6px;
   display: flex;

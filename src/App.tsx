@@ -3,6 +3,7 @@ import { AlertCircle, ChevronUp, RefreshCw } from 'lucide-react';
 import { FIREBASE_WIKI_URL, type WikiDatabase, type WikiUnit } from './types/wiki';
 import { getRarityTheme } from './utils/rarities';
 import { fromUnitSlug, toUnitSlug } from './utils/format';
+import { normalizeUnits } from './utils/normalizeUnits';
 import { Header } from './components/Header';
 import { FilterBar, type SortMode } from './components/FilterBar';
 import { UnitCard } from './components/UnitCard';
@@ -39,7 +40,7 @@ export function App() {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: WikiDatabase | null = await res.json();
-      setUnits(data ? Object.values(data) : []);
+      setUnits(normalizeUnits(data ? Object.values(data) : []));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Failed to load wiki database.'

@@ -28,8 +28,18 @@ export function UnitDetail({ unit, onBack, onSelectTag }: UnitDetailProps) {
   const [copied, setCopied] = useState(false);
 
   const rarity = getRarityTheme(unit.Rarity);
-  const classColor = getClassColor(unit.Class);
-  const classIcon = getClassIcon(unit.Class);
+
+  const activeProfile =
+    selectedForm !== 'ALL' ? unit.FormProfiles?.[selectedForm] : undefined;
+  const displayClass = activeProfile?.Class ?? unit.Class;
+  const displayElements =
+    activeProfile?.Elements && activeProfile.Elements.length > 0
+      ? activeProfile.Elements
+      : unit.Elements ?? [];
+  const formSubtitle = activeProfile?.Subtitle;
+
+  const classColor = getClassColor(displayClass);
+  const classIcon = getClassIcon(displayClass);
 
   const forms = useMemo(
     () => extractUnitForms(unit.Passives, unit.Abilities),
@@ -142,6 +152,8 @@ export function UnitDetail({ unit, onBack, onSelectTag }: UnitDetailProps) {
             {unit.Name}
           </h1>
 
+          {formSubtitle && <div className="vg-form-subtitle">{formSubtitle}</div>}
+
           <div className="vg-hero-subtitle-row">
             <span
               className="vg-hero-rarity"
@@ -159,12 +171,12 @@ export function UnitDetail({ unit, onBack, onSelectTag }: UnitDetailProps) {
                   className="vg-inline-icon"
                 />
               )}
-              {unit.Class}
+              {displayClass}
             </span>
           </div>
 
           <div className="vg-hero-elements">
-            {(unit.Elements ?? []).map((el) => {
+            {displayElements.map((el) => {
               const et = getElementTheme(el);
               const elIcon = getElementIcon(el);
               return (
